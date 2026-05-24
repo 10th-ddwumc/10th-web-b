@@ -9,9 +9,7 @@ import useGetCatComments from "../hooks/useGetCatComments";
 import CommentSkeleton from "../components/CommentSkeleton";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../context/AuthContext";
-import { useDispatch } from "react-redux";
-import { addItem } from "../features/cart/cartSlice";
-import { openModal } from "../features/modal/modalSlice";
+import { useStore } from "../store/useStore";
 import { MoreVertical, Edit2, Trash2, X, Check, Heart, ShoppingCart, ChevronLeft } from "lucide-react";
 import { QUERY_KEY } from "../constants/key";
 
@@ -24,7 +22,7 @@ const CatDetailPage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { accessToken } = useAuth();
-  const dispatch = useDispatch();
+  const { addItem, openModal } = useStore();
 
   const [order, setOrder] = useState<"asc" | "desc">("desc");
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
@@ -238,7 +236,7 @@ const CatDetailPage = () => {
               {cat.likes?.length ?? 0}
             </button>
             <button
-              onClick={() => dispatch(addItem(cat))}
+              onClick={() => addItem(cat)}
               className="backdrop-blur-md p-4 rounded-3xl shadow-2xl transition-all transform active:scale-90 flex items-center gap-2 font-black bg-blue-600 text-white hover:bg-blue-700"
             >
               <ShoppingCart size={24} />
@@ -267,7 +265,7 @@ const CatDetailPage = () => {
             {cat.authorId === currentUserId && (
               <div className="flex gap-2 w-full md:w-auto">
                 <button
-                  onClick={() => dispatch(openModal({ type: 'post', data: cat }))}
+                  onClick={() => openModal({ type: 'post', data: cat })}
                   className="flex-1 md:flex-none px-6 py-3 text-sm font-bold text-blue-600 bg-blue-50 rounded-2xl hover:bg-blue-100 transition-all flex items-center justify-center gap-2"
                 >
                   <Edit2 size={16} /> 수정

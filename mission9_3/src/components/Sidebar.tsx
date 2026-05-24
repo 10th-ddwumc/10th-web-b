@@ -1,8 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { Home, User, LogIn, UserPlus, X, ShoppingCart } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { useSelector } from "react-redux";
-import type { RootState } from "../store/index";
+import { useStore } from "../store/useStore";
 
 interface SidebarProps {
   open: boolean;
@@ -12,7 +11,7 @@ interface SidebarProps {
 const Sidebar = ({ open, onClose }: SidebarProps) => {
   const location = useLocation();
   const { accessToken } = useAuth();
-  const { amount } = useSelector((state: RootState) => state.cart);
+  const { amount } = useStore();
 
   const menuItems = [
     { name: "홈", path: "/", icon: <Home size={20} /> },

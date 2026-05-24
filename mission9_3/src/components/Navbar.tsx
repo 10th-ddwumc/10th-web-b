@@ -1,12 +1,9 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { useSelector, useDispatch } from "react-redux";
-import type { RootState } from "../store/index";
-import { calculateTotals } from "../features/cart/cartSlice";
+import { useStore } from "../store/useStore";
 import { getMyInfo } from "../apis/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { LogOut, User as UserIcon, ShoppingCart } from "lucide-react";
-import { useEffect } from "react";
 
 interface NavbarProps {
     onMenuClick: () => void;
@@ -14,12 +11,7 @@ interface NavbarProps {
 
 const Navbar = ({ onMenuClick }: NavbarProps) => {
     const { accessToken, logout } = useAuth();
-    const { amount, cartItems } = useSelector((state: RootState) => state.cart);
-    const dispatch = useDispatch();
-
-    useEffect(() => {
-        dispatch(calculateTotals());
-    }, [cartItems, dispatch]);
+    const { amount } = useStore();
 
     const { data: myInfo } = useQuery({
         queryKey: ["myInfo"],

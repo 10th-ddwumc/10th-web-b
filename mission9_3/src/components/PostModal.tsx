@@ -5,15 +5,12 @@ import type { Tag } from "../types/cat";
 import { X, Upload, Plus, Trash2, Disc } from "lucide-react";
 import { uploadImage } from "../apis/upload";
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { closeModal } from "../features/modal/modalSlice";
-import type { RootState } from "../store/index";
+import { useStore } from "../store/useStore";
 import { QUERY_KEY } from "../constants/key";
 
 const PostModal = () => {
   const queryClient = useQueryClient();
-  const dispatch = useDispatch();
-  const { data: initialData } = useSelector((state: RootState) => state.modal);
+  const { modalData: initialData, closeModal } = useStore();
   const [isUploading, setIsUploading] = useState(false);
 
   const {
@@ -51,7 +48,7 @@ const PostModal = () => {
       if (initialData) {
         queryClient.invalidateQueries({ queryKey: [QUERY_KEY.cats, initialData.id.toString()] });
       }
-      dispatch(closeModal());
+      closeModal();
       reset();
     },
     onError: (error: any) => {
@@ -67,9 +64,7 @@ const PostModal = () => {
 
     try {
       setIsUploading(true);
-      console.log("Uploading image:", file.name);
       const imageUrl = await uploadImage(file);
-      console.log("Upload success:", imageUrl);
       setValue("thumbnail", imageUrl);
     } catch (error: any) {
       console.error("Upload Error:", error);
@@ -79,15 +74,11 @@ const PostModal = () => {
     }
   };
 
-  const handleClose = () => {
-      dispatch(closeModal());
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
-        onClick={handleClose} 
+        onClick={closeModal} 
       />
       <div className="relative bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between p-6 border-b">
@@ -96,7 +87,7 @@ const PostModal = () => {
             {initialData ? "음반 정보 수정" : "새 음반 등록"}
           </h2>
           <button
-            onClick={handleClose}
+            onClick={closeModal}
             className="p-2 hover:bg-gray-100 rounded-full transition-colors"
           >
             <X size={24} />
@@ -181,7 +172,7 @@ const PostModal = () => {
           <div className="flex gap-4 mt-10">
             <button
               type="button"
-              onClick={handleClose}
+              onClick={closeModal}
               className="flex-1 py-4 bg-gray-100 text-gray-600 rounded-2xl font-black hover:bg-gray-200 transition-all"
             >
               취소

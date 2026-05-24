@@ -4,16 +4,14 @@ import { useState, useEffect, useRef } from "react";
 import type { Cat } from "../types/cat";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { useDispatch } from "react-redux";
-import { addItem } from "../features/cart/cartSlice";
-import { openModal } from "../features/modal/modalSlice";
+import { useStore } from "../store/useStore";
 import { useDebounce } from "../hooks/useDebounce";
 import { useThrottle } from "../hooks/useThrottle";
 import { Search, ShoppingCart } from "lucide-react";
 
 const HomePage = () => {
     const { accessToken } = useAuth();
-    const dispatch = useDispatch();
+    const { addItem, openModal } = useStore();
     const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const initialSearch = searchParams.get("search") || "";
@@ -98,13 +96,13 @@ const HomePage = () => {
             navigate("/login");
             return;
         }
-        dispatch(openModal({ type: 'post' }));
+        openModal({ type: 'post' });
     };
 
     const handleAddToCart = (e: React.MouseEvent, cat: Cat) => {
         e.preventDefault();
         e.stopPropagation();
-        dispatch(addItem(cat));
+        addItem(cat);
     };
 
     if (isError) return (

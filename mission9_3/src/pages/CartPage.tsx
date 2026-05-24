@@ -1,18 +1,14 @@
-import { useSelector, useDispatch } from "react-redux";
-import type { RootState } from "../store/index";
-import { removeItem, increase, decrease, calculateTotals } from "../features/cart/cartSlice";
-import { openModal } from "../features/modal/modalSlice";
+import { useStore } from "../store/useStore";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Minus, ShoppingBag } from "lucide-react";
 
 const CartPage = () => {
-    const { cartItems, amount, total } = useSelector((state: RootState) => state.cart);
-    const dispatch = useDispatch();
+    const { cartItems, amount, total, removeItem, increase, decrease, openModal, calculateTotals } = useStore();
 
     useEffect(() => {
-        dispatch(calculateTotals());
-    }, [cartItems, dispatch]);
+        calculateTotals();
+    }, [cartItems, calculateTotals]);
 
     if (cartItems.length === 0) {
         return (
@@ -31,7 +27,7 @@ const CartPage = () => {
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-2xl font-bold text-gray-800">당신의 장바구니</h1>
                 <button 
-                    onClick={() => dispatch(openModal({ type: 'clearCart' }))}
+                    onClick={() => openModal({ type: 'clearCart' })}
                     className="text-red-500 border border-red-200 px-3 py-1 rounded-lg hover:bg-red-50 transition-colors text-sm font-bold"
                 >
                     장바구니 비우기
@@ -59,21 +55,21 @@ const CartPage = () => {
                         <div className="flex flex-col items-center gap-2">
                              <div className="flex items-center bg-gray-50 rounded-xl p-1 border">
                                 <button 
-                                    onClick={() => dispatch(decrease(item.id))}
+                                    onClick={() => decrease(item.id)}
                                     className="p-1.5 hover:bg-white hover:text-blue-600 rounded-lg transition-all text-gray-400"
                                 >
                                     <Minus size={16} />
                                 </button>
                                 <span className="font-bold min-w-[32px] text-center text-gray-700">{item.amount}</span>
                                 <button 
-                                    onClick={() => dispatch(increase(item.id))}
+                                    onClick={() => increase(item.id)}
                                     className="p-1.5 hover:bg-white hover:text-blue-600 rounded-lg transition-all text-gray-400"
                                 >
                                     <Plus size={16} />
                                 </button>
                             </div>
                             <button 
-                                onClick={() => dispatch(removeItem(item.id))}
+                                onClick={() => removeItem(item.id)}
                                 className="text-xs text-gray-400 hover:text-red-500 font-bold transition-colors"
                             >
                                 삭제하기

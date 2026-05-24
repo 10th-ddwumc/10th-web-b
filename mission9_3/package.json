@@ -12,7 +12,6 @@
   "dependencies": {
     "@google/gemini-cli": "^0.40.1",
     "@hookform/resolvers": "^5.2.2",
-    "@reduxjs/toolkit": "^2.12.0",
     "@tailwindcss/vite": "^4.2.2",
     "@tanstack/react-query": "^5.100.9",
     "axios": "^1.14.0",
@@ -20,9 +19,9 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.72.1",
-    "react-redux": "^9.3.0",
     "react-router-dom": "^7.13.2",
-    "zod": "^4.3.6"
+    "zod": "^4.3.6",
+    "zustand": "^5.0.13"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
