@@ -1,10 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { Home, User, LogIn, UserPlus, X, ShoppingCart } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import type { RootState } from "../store/index";
-import { calculateTotals } from "../store/cartSlice";
-import { useEffect } from "react";
 
 interface SidebarProps {
   open: boolean;
@@ -14,12 +12,7 @@ interface SidebarProps {
 const Sidebar = ({ open, onClose }: SidebarProps) => {
   const location = useLocation();
   const { accessToken } = useAuth();
-  const { amount, cartItems } = useSelector((state: RootState) => state.cart);
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    dispatch(calculateTotals());
-  }, [cartItems, dispatch]);
+  const { amount } = useSelector((state: RootState) => state.cart);
 
   const menuItems = [
     { name: "홈", path: "/", icon: <Home size={20} /> },
@@ -47,7 +40,7 @@ const Sidebar = ({ open, onClose }: SidebarProps) => {
       >
         <div className="flex flex-col h-full">
           <div className="p-6 flex items-center justify-between">
-            <h1 className="text-2xl font-black text-blue-600 tracking-tighter">ALBUM STORE</h1>
+            <h1 className="text-2xl font-black text-blue-600 tracking-tighter uppercase">Album Store</h1>
             <button onClick={onClose} className="md:hidden p-2 hover:bg-gray-100 rounded-lg">
               <X size={20} />
             </button>

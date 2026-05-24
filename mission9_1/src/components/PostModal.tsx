@@ -1,27 +1,19 @@
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { postCat, patchCat } from "../apis/cat";
-import type { Cat, Tag } from "../types/cat";
+import type { Tag } from "../types/cat";
 import { X, Upload, Plus, Trash2, Disc } from "lucide-react";
 import { uploadImage } from "../apis/upload";
 import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { closeModal } from "../features/modal/modalSlice";
+import type { RootState } from "../store/index";
+import { QUERY_KEY } from "../constants/key";
 
-interface PostModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  initialData?: Cat;
-}
-
-interface PostFormValue {
-  title: string;
-  content: string;
-  thumbnail: string;
-  tags: string;
-  published: boolean;
-}
-
-const PostModal = ({ isOpen, onClose, initialData }: PostModalProps) => {
+const PostModal = () => {
   const queryClient = useQueryClient();
+  const dispatch = useDispatch();
+  const { data: initialData } = useSelector((state: RootState) => state.modal);
   const [isUploading, setIsUploading] = useState(false);
 
   const {
@@ -31,12 +23,12 @@ const PostModal = ({ isOpen, onClose, initialData }: PostModalProps) => {
     watch,
     reset,
     formState: { errors },
-  } = useForm<PostFormValue>({
+  } = useForm<any>({
     defaultValues: {
       title: initialData?.title || "",
       content: initialData?.content || "",
       thumbnail: initialData?.thumbnail || "",
-      tags: initialData?.tags.map((t: Tag) => t.name).join(", ") || "",
+      tags: initialData?.tags?.map((t: Tag) => t.name).join(", ") || "",
       published: initialData?.published ?? true,
     },
   });
@@ -44,10 +36,10 @@ const PostModal = ({ isOpen, onClose, initialData }: PostModalProps) => {
   const thumbnail = watch("thumbnail");
 
   const mutation = useMutation({
-    mutationFn: (data: PostFormValue) => {
+    mutationFn: (data: any) => {
       const body = {
         ...data,
-        tags: data.tags.split(",").map((t) => t.trim()).filter(Boolean),
+        tags: data.tags.split(",").map((t: string) => t.trim()).filter(Boolean),
       };
       if (initialData) {
         return patchCat(initialData.id.toString(), body);
@@ -55,16 +47,17 @@ const PostModal = ({ isOpen, onClose, initialData }: PostModalProps) => {
       return postCat(body);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["cats"] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY.cats] });
       if (initialData) {
-        queryClient.invalidateQueries({ queryKey: ["cat", initialData.id.toString()] });
+        queryClient.invalidateQueries({ queryKey: [QUERY_KEY.cats, initialData.id.toString()] });
       }
-      onClose();
+      dispatch(closeModal());
       reset();
     },
-    onError: (error) => {
-      console.error(error);
-      alert("문제가 발생했습니다.");
+    onError: (error: any) => {
+      console.error("Mutation Error:", error);
+      const message = error.response?.data?.message || "문제가 발생했습니다.";
+      alert(message);
     },
   });
 
@@ -74,22 +67,27 @@ const PostModal = ({ isOpen, onClose, initialData }: PostModalProps) => {
 
     try {
       setIsUploading(true);
+      console.log("Uploading image:", file.name);
       const imageUrl = await uploadImage(file);
+      console.log("Upload success:", imageUrl);
       setValue("thumbnail", imageUrl);
-    } catch (error) {
-      alert("이미지 업로드에 실패했습니다.");
+    } catch (error: any) {
+      console.error("Upload Error:", error);
+      alert("이미지 업로드에 실패했습니다. (서버 연결 확인 필요)");
     } finally {
       setIsUploading(false);
     }
   };
 
-  if (!isOpen) return null;
+  const handleClose = () => {
+      dispatch(closeModal());
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
-        onClick={onClose} 
+        onClick={handleClose} 
       />
       <div className="relative bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between p-6 border-b">
@@ -98,7 +96,7 @@ const PostModal = ({ isOpen, onClose, initialData }: PostModalProps) => {
             {initialData ? "음반 정보 수정" : "새 음반 등록"}
           </h2>
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="p-2 hover:bg-gray-100 rounded-full transition-colors"
           >
             <X size={24} />
@@ -141,7 +139,7 @@ const PostModal = ({ isOpen, onClose, initialData }: PostModalProps) => {
                 )}
               </div>
               <input type="hidden" {...register("thumbnail", { required: "이미지를 등록해주세요." })} />
-              {errors.thumbnail && <p className="text-red-500 text-xs mt-1 font-bold">{errors.thumbnail.message}</p>}
+              {errors.thumbnail && <p className="text-red-500 text-xs mt-1 font-bold">{errors.thumbnail.message as string}</p>}
             </div>
 
             <div className="grid gap-4">
@@ -152,7 +150,7 @@ const PostModal = ({ isOpen, onClose, initialData }: PostModalProps) => {
                   className="w-full p-4 bg-gray-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all font-medium"
                   placeholder="음반 제목을 입력하세요"
                 />
-                {errors.title && <p className="text-red-500 text-xs mt-1 font-bold">{errors.title.message}</p>}
+                {errors.title && <p className="text-red-500 text-xs mt-1 font-bold">{errors.title.message as string}</p>}
               </div>
 
               <div>
@@ -162,7 +160,7 @@ const PostModal = ({ isOpen, onClose, initialData }: PostModalProps) => {
                   className="w-full p-4 bg-gray-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all min-h-[120px] font-medium"
                   placeholder="음반에 대한 설명을 입력하세요"
                 />
-                {errors.content && <p className="text-red-500 text-xs mt-1 font-bold">{errors.content.message}</p>}
+                {errors.content && <p className="text-red-500 text-xs mt-1 font-bold">{errors.content.message as string}</p>}
               </div>
 
               <div>
@@ -183,7 +181,7 @@ const PostModal = ({ isOpen, onClose, initialData }: PostModalProps) => {
           <div className="flex gap-4 mt-10">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="flex-1 py-4 bg-gray-100 text-gray-600 rounded-2xl font-black hover:bg-gray-200 transition-all"
             >
               취소

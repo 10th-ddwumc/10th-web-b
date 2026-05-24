@@ -1,6 +1,7 @@
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "../store/index";
-import { removeItem, increase, decrease, clearCart, calculateTotals } from "../store/cartSlice";
+import { removeItem, increase, decrease, calculateTotals } from "../features/cart/cartSlice";
+import { openModal } from "../features/modal/modalSlice";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Minus, ShoppingBag } from "lucide-react";
@@ -30,7 +31,7 @@ const CartPage = () => {
             <div className="flex justify-between items-center mb-6">
                 <h1 className="text-2xl font-bold text-gray-800">당신의 장바구니</h1>
                 <button 
-                    onClick={() => dispatch(clearCart())}
+                    onClick={() => dispatch(openModal({ type: 'clearCart' }))}
                     className="text-red-500 border border-red-200 px-3 py-1 rounded-lg hover:bg-red-50 transition-colors text-sm font-bold"
                 >
                     장바구니 비우기

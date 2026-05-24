@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import cartItems from '../constants/cartItems';
+import cartItems from '../../constants/cartItems';
 
 export interface CartItem {
   id: string | number;

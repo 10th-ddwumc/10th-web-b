@@ -1,12 +1,12 @@
 import FloatingButton from "../components/Floatingbutton";
-import PostModal from "../components/PostModal";
 import useGetCatList from "../hooks/useGetCatList";
 import { useState, useEffect, useRef } from "react";
 import type { Cat } from "../types/cat";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useDispatch } from "react-redux";
-import { addItem } from "../store/cartSlice";
+import { addItem } from "../features/cart/cartSlice";
+import { openModal } from "../features/modal/modalSlice";
 import { useDebounce } from "../hooks/useDebounce";
 import { useThrottle } from "../hooks/useThrottle";
 import { Search, ShoppingCart } from "lucide-react";
@@ -21,7 +21,6 @@ const HomePage = () => {
     const [order, setOrder] = useState<"asc" | "desc">("desc");
     const [searchInput, setSearchInput] = useState(initialSearch);
     const debouncedSearch = useDebounce(searchInput, 300); 
-    const [isModalOpen, setIsModalOpen] = useState(false);
 
     // URL 파라미터와 입력창 상태 동기화 통합 관리
     useEffect(() => {
@@ -99,7 +98,7 @@ const HomePage = () => {
             navigate("/login");
             return;
         }
-        setIsModalOpen(true);
+        dispatch(openModal({ type: 'post' }));
     };
 
     const handleAddToCart = (e: React.MouseEvent, cat: Cat) => {
@@ -118,7 +117,6 @@ const HomePage = () => {
     return (
         <>
         <FloatingButton onClick={handleCreateClick} />
-        <PostModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
         <div className="p-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                 <div className="relative flex-1 max-w-md">

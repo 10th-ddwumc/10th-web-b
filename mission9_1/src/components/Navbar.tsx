@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useSelector, useDispatch } from "react-redux";
 import type { RootState } from "../store/index";
-import { calculateTotals } from "../store/cartSlice";
+import { calculateTotals } from "../features/cart/cartSlice";
 import { getMyInfo } from "../apis/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { LogOut, User as UserIcon, ShoppingCart } from "lucide-react";

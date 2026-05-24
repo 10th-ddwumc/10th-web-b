@@ -10,9 +10,10 @@ import CommentSkeleton from "../components/CommentSkeleton";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../context/AuthContext";
 import { useDispatch } from "react-redux";
-import { addItem } from "../store/cartSlice";
+import { addItem } from "../features/cart/cartSlice";
+import { openModal } from "../features/modal/modalSlice";
 import { MoreVertical, Edit2, Trash2, X, Check, Heart, ShoppingCart, ChevronLeft } from "lucide-react";
-import PostModal from "../components/PostModal";
+import { QUERY_KEY } from "../constants/key";
 
 interface CommentFormValue {
   content: string;
@@ -29,7 +30,6 @@ const CatDetailPage = () => {
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
   const [editContent, setEditContent] = useState("");
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   
   const { data: catData, isPending: isCatPending, isError: isCatError } = useGetCatDetail(id);
   
@@ -81,7 +81,7 @@ const CatDetailPage = () => {
     mutationFn: () => deleteCat(id!),
     onSuccess: () => {
       alert("삭제되었습니다.");
-      queryClient.invalidateQueries({ queryKey: ["cats"] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY.cats] });
       navigate("/");
     },
     onError: () => alert("삭제 실패했습니다."),
@@ -95,13 +95,13 @@ const CatDetailPage = () => {
       return postLikeCat(id!);
     },
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: ["cat", id] });
-      await queryClient.cancelQueries({ queryKey: ["cats"] });
+      await queryClient.cancelQueries({ queryKey: [QUERY_KEY.cats, id] });
+      await queryClient.cancelQueries({ queryKey: [QUERY_KEY.cats] });
 
-      const previousCat = queryClient.getQueryData(["cat", id]);
+      const previousCat = queryClient.getQueryData([QUERY_KEY.cats, id]);
 
       if (previousCat) {
-        queryClient.setQueryData(["cat", id], (old: any) => {
+        queryClient.setQueryData([QUERY_KEY.cats, id], (old: any) => {
           const currentCat = old.data;
           const currentUserId = myInfo?.data.id;
           
@@ -126,13 +126,13 @@ const CatDetailPage = () => {
     },
     onError: (_err, _variables, context) => {
       if (context?.previousCat) {
-        queryClient.setQueryData(["cat", id], context.previousCat);
+        queryClient.setQueryData([QUERY_KEY.cats, id], context.previousCat);
       }
       alert("좋아요 처리에 실패했습니다.");
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["cat", id] });
-      queryClient.invalidateQueries({ queryKey: ["cats"] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY.cats, id] });
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEY.cats] });
     },
   });
 
@@ -207,12 +207,6 @@ const CatDetailPage = () => {
 
   return (
     <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-8">
-      <PostModal 
-        isOpen={isEditModalOpen} 
-        onClose={() => setIsEditModalOpen(false)} 
-        initialData={cat} 
-      />
-
       <button 
           onClick={() => navigate(-1)}
           className="flex items-center gap-1 text-gray-500 hover:text-blue-600 transition-colors mb-4 group"
@@ -273,7 +267,7 @@ const CatDetailPage = () => {
             {cat.authorId === currentUserId && (
               <div className="flex gap-2 w-full md:w-auto">
                 <button
-                  onClick={() => setIsEditModalOpen(true)}
+                  onClick={() => dispatch(openModal({ type: 'post', data: cat }))}
                   className="flex-1 md:flex-none px-6 py-3 text-sm font-bold text-blue-600 bg-blue-50 rounded-2xl hover:bg-blue-100 transition-all flex items-center justify-center gap-2"
                 >
                   <Edit2 size={16} /> 수정
