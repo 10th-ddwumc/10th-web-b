@@ -1,5 +1,6 @@
 import { IMAGE_BASE_URL } from "../api/tmdb";
 import type { Movie } from "../types/movie";
+import { Link } from "react-router-dom";
 
 interface MovieModalProps {
   movie: Movie | null;
@@ -63,19 +64,27 @@ function MovieModal({ movie, onClose }: MovieModalProps) {
             </p>
           </div>
 
-          <div className="flex gap-2">
-            <button
-              onClick={handleImdbSearch}
-              className="flex-1 bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700"
+          <div className="space-y-2">
+            <Link
+              to={`/movies/${movie.id}`}
+              className="block w-full text-center bg-slate-100 text-slate-700 py-2 rounded-lg font-semibold hover:bg-slate-200"
             >
-              IMDb에서 검색
-            </button>
-            <button
-              onClick={onClose}
-              className="flex-1 border border-gray-300 py-2 rounded-lg font-semibold hover:bg-gray-50"
-            >
-              닫기
-            </button>
+              상세페이지로 이동
+            </Link>
+            <div className="flex gap-2">
+              <button
+                onClick={handleImdbSearch}
+                className="flex-1 bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700"
+              >
+                IMDb에서 검색
+              </button>
+              <button
+                onClick={onClose}
+                className="flex-1 border border-gray-300 py-2 rounded-lg font-semibold hover:bg-gray-50"
+              >
+                닫기
+              </button>
+            </div>
           </div>
         </div>
       </div>
